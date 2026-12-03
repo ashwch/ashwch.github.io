@@ -24,7 +24,7 @@
  *
  * LAYOUT STRATEGY (Projects page)
  *
- *   Section 1  "Current projects"       featured cards (What's Happening GTA, Raw Studio, Cineplex Seat Watcher, Microverse)
+ *   Section 1  "Current projects"       featured cards (BetweenPhotos, What's Happening GTA, Raw Studio, Cineplex Seat Watcher, Microverse)
  *   Section 2  "Selected open source..." 4 highlight cards  (Python, Django, Instamojo, Community)
  *   Section 3  "More tools"              small utility grid  (wt, ew, local-ci, and more)
  *
@@ -68,6 +68,16 @@ export type ProjectHighlight = {
 // ── Active projects ──────────────────────────────────────────────────────────
 
 export const projects: Project[] = [
+  {
+    slug: 'betweenphotos',
+    name: 'BetweenPhotos',
+    category: 'Photography',
+    description:
+      'Turns still photos into smooth MP4 videos with 103 handcrafted GPU transitions right in the browser. Built for Instagram Reels, TikTok, and YouTube Shorts, with photos staying private on your device.',
+    tags: ['Rust', 'WebAssembly', 'Cloudflare Workers'],
+    href: 'https://betweenphotos.com',
+    featured: true,
+  },
   {
     slug: 'whats-happening-gta',
     name: "What's Happening GTA",
