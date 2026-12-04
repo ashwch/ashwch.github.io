@@ -66,6 +66,76 @@ Allow: /
 Sitemap: https://ashwch.com/sitemap-index.xml
 `;
 
+const ALLOWED_MX_EVENTS = new Set(['page_view', 'outbound_click', 'page_leave']);
+
+function cleanMixpanelEvents(input, now = Date.now()) {
+  if (!Array.isArray(input)) return [];
+  const out = [];
+  for (const raw of input.slice(0, 20)) {
+    if (!raw || typeof raw !== 'object') continue;
+    if (typeof raw.name !== 'string' || !ALLOWED_MX_EVENTS.has(raw.name)) continue;
+    const props = {};
+    const src = raw.props && typeof raw.props === 'object' ? raw.props : {};
+    for (const [k, v] of Object.entries(src).slice(0, 12)) {
+      if (!/^[a-z][a-z0-9_]{0,30}$/.test(k)) continue;
+      if (typeof v === 'string') props[k] = v.slice(0, 160);
+      else if (typeof v === 'number' && Number.isFinite(v)) props[k] = v;
+      else if (typeof v === 'boolean') props[k] = v;
+    }
+    const ts = Number(raw.t);
+    out.push({
+      name: raw.name,
+      props,
+      t: Number.isFinite(ts) && Math.abs(now - ts) < 3_600_000 ? ts : now,
+    });
+  }
+  return out;
+}
+
+async function forwardToMixpanel(token, distinctId, events, cf) {
+  if (!token || !events.length) return;
+  const payload = events.map((e) => ({
+    event: e.name,
+    properties: {
+      token,
+      distinct_id: distinctId,
+      time: Math.floor(e.t / 1000),
+      $insert_id: crypto.randomUUID(),
+      mp_country_code: cf?.country,
+      $region: cf?.region,
+      $city: cf?.city,
+      ...e.props,
+    },
+  }));
+  await fetch('https://api.mixpanel.com/track?ip=0', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'text/plain' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(4000),
+  }).catch(() => {});
+}
+
+async function handleTrack(request, env, ctx) {
+  if (request.method !== 'POST') {
+    return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
+  }
+  try {
+    const text = await request.text();
+    if (text.length > 8192) {
+      return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+    }
+    const body = JSON.parse(text);
+    const id = typeof body?.id === 'string' && body.id.length <= 64 ? body.id : crypto.randomUUID();
+    const events = cleanMixpanelEvents(body?.events);
+    if (events.length && env?.MIXPANEL_TOKEN) {
+      const work = forwardToMixpanel(env.MIXPANEL_TOKEN, id, events, request.cf);
+      if (ctx?.waitUntil) ctx.waitUntil(work);
+      else await work;
+    }
+  } catch {}
+  return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+}
+
 function isBodylessMethod(method) {
   return method === 'GET' || method === 'HEAD';
 }
@@ -115,13 +185,17 @@ async function fetchFollowingPagesRedirects(request, upstreamUrl) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env, ctx) {
     const incomingUrl = new URL(request.url);
 
     if (incomingUrl.hostname === 'www.ashwch.com') {
       const redirectUrl = new URL(request.url);
       redirectUrl.hostname = 'ashwch.com';
       return Response.redirect(redirectUrl.toString(), 301);
+    }
+
+    if (incomingUrl.pathname === '/t') {
+      return handleTrack(request, env, ctx);
     }
 
     if (incomingUrl.pathname === '/robots.txt') {
