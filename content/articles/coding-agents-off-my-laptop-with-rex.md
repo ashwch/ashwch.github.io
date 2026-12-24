@@ -38,6 +38,14 @@ SSH and Rex are both reachable only over my private [Tailscale](https://tailscal
 
 I only use the phone once in a while, mostly to see whether something finished, answer an agent that's stuck, or tell it to carry on.
 
+## The laptop is usable again
+
+Being able to reach my agents from anywhere is one half of why I like this. The other half is that my MacBook isn't being hammered all the time.
+
+Before this I was regularly freeing up memory, clearing disk space, or waiting to open an app because the CPU was busy, either with the clankers doing a lot of things at once or with a local model being trained. That work mostly happens on the server now, and the MacBook is much easier to use.
+
+<figure><a href="{static}/images/articles/coding-agents-off-my-laptop-with-rex/server-cpu.webp"><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/server-cpu.webp" alt="The CPU panel of btop on the server. The graph is close to full for most of its width, all 16 threads are between 44% and 96% busy, and the load averages are 26.19, 31.14 and 22.78." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>The server's CPU on its second day. The load average was 26 on 16 threads, and about 40 GB of memory was in use.</figcaption></figure>
+
 ## Working on another machine from one tab
 
 `rex` commands take `-S` and the name of a machine, so one tab on my laptop can open a session on the server, start something in it, wait for it and read what came out:
