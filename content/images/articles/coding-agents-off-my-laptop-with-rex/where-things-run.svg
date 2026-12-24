@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" role="img" aria-labelledby="title desc">
+  <title id="title">What runs where</title>
+  <desc id="desc">A laptop, an iPhone and an iPad connect over a private network to a Rex server on a Linux machine. The server holds the tabs, coding agents, worktrees, databases, dev servers and a browser. The laptop also runs its own Rex server.</desc>
+  <defs>
+    <style>
+      .title { font: 700 30px "Plus Jakarta Sans", "Helvetica Neue", Inter, Arial, sans-serif; fill: #1b1f3b; }
+      .subtitle { font: 600 16px "Helvetica Neue", Inter, Arial, sans-serif; fill: #4e5563; }
+      .label { font: 700 19px "Plus Jakarta Sans", "Helvetica Neue", Inter, Arial, sans-serif; fill: #111318; }
+      .item { font: 600 16px "Helvetica Neue", Inter, Arial, sans-serif; fill: #2f3640; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d97757" /></marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8f1" /><stop offset="1" stop-color="#eef3ff" /></linearGradient>
+  </defs>
+  <rect width="960" height="500" fill="url(#bg)" />
+  <text x="48" y="62" class="title">What runs where</text>
+  <text x="48" y="92" class="subtitle">The laptop, phone and iPad connect over a private network.</text>
+  <rect x="48" y="126" width="300" height="136" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="70" y="160" class="label">Laptop</text>
+  <text x="70" y="188" class="item">The Rex app</text>
+  <text x="70" y="214" class="item">Its own Rex server, local work</text>
+  <text x="70" y="240" class="item">My signed-in browser</text>
+  <rect x="48" y="280" width="300" height="80" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="70" y="314" class="label">iPhone</text>
+  <text x="70" y="342" class="item">The Rex app</text>
+  <rect x="48" y="378" width="300" height="80" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="70" y="412" class="label">iPad</text>
+  <text x="70" y="440" class="item">The Rex app</text>
+  <line x1="354" y1="196" x2="510" y2="240" stroke="#d97757" stroke-width="2.5" marker-end="url(#arrow)" />
+  <line x1="354" y1="320" x2="510" y2="296" stroke="#d97757" stroke-width="2.5" marker-end="url(#arrow)" />
+  <line x1="354" y1="418" x2="510" y2="350" stroke="#d97757" stroke-width="2.5" marker-end="url(#arrow)" />
+  <rect x="520" y="126" width="392" height="332" rx="14" fill="#fdebe3" stroke="#d97757" stroke-width="1.5" />
+  <text x="542" y="160" class="label">Linux server</text>
+  <rect x="542" y="176" width="348" height="114" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="564" y="210" class="label">Rex server</text>
+  <text x="564" y="238" class="item">Sessions, tabs and scrollback</text>
+  <text x="564" y="264" class="item">Claude Code, Codex, Antigravity, Pi</text>
+  <rect x="542" y="304" width="348" height="136" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="564" y="338" class="label">What the agents start</text>
+  <text x="564" y="366" class="item">Worktrees, databases, dev servers</text>
+  <text x="564" y="392" class="item">Builds and tests</text>
+  <text x="564" y="418" class="item">A browser for the agents</text>
+</svg>

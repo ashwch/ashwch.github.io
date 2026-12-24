@@ -1,0 +1,128 @@
+Title: Moving my coding agents off my laptop
+Date: 2026-12-24
+Modified: 2026-12-24
+Category: Engineering
+Tags: engineering, ai, developer-experience, workflow, agents, rex, terminal, dotfiles
+Slug: coding-agents-off-my-laptop-with-rex
+Authors: Ashwini Chaudhary
+Summary: I stopped using cmux and moved about half of my coding agents to a Linux server with Rex, where I can open the same tabs from my laptop, phone or iPad. Here is the setup, how I keep both machines the same, and what broke in the first three days.
+
+When I wrote about [Claude Code features](/claude-code-features-you-may-not-have-tried.html) in November, I was running my CLI sessions in [cmux](https://cmux.com/) on my MacBook. I've since stopped using cmux, and about half of my agents don't run on the laptop anymore. They run on a Linux server inside [Rex](https://www.superlogical.com/rex), and I can open the same tabs from my laptop, my phone or my iPad.
+
+As I write this the server has 18 tabs open, with 14 Claude Code processes and 3 Codex ones. The laptop still has 13 tabs and 14 Claude Code processes of its own. I've been on Rex for about three and a half weeks and the server is only three days old, so read this as early notes.
+
+## Why I left cmux
+
+cmux worked fine for telling me when an agent was stuck and needed me, and we even wrote [pi-cmux](https://github.com/DiversioTeam/pi-cmux) to get the same thing for Pi. What I wanted to fix was everything running on the laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and closing the lid stops all of them.
+
+Rex is a terminal app plus a multiplexer from the team behind Ghostty, and the two are separate programs. The Rex server owns the shells, whatever runs in them and their scrollback, and the app connects to it and shows them. Put the server on another machine and the agents, builds and databases run there too.
+
+You can get a good part of this with tmux over SSH, and my dotfiles still have a tmux config. What I get from Rex on top is the same tabs in an app on all three devices, a command line that can point at any of my machines, and tabs that know whether an agent is working or waiting for me.
+
+<figure><a href="{static}/images/articles/coding-agents-off-my-laptop-with-rex/where-things-run.svg"><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/where-things-run.svg" alt="A laptop, an iPhone and an iPad each run the Rex app and connect over a private network to a Linux server. The server runs Rex, the coding agents, and everything they start: worktrees, databases, dev servers, builds, tests and a browser. The laptop also keeps its own Rex server and my signed-in browser." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>What runs on which machine.</figcaption></figure>
+
+## The server
+
+It's a rented dedicated machine with 8 cores, 64 GB of memory and about 900 GB of disk. On paper the M4 Pro in my laptop is the faster chip, but agents spend a lot of their time waiting on a model, and I'd rather have a slower test run over there than a slow laptop here.
+
+Rex installs on it from the laptop:
+
+```bash
+rex server install ssh://me@devbox
+rex hosts add devbox ssh://me@devbox
+```
+
+The first command also makes Rex start at boot and keep running after you log out, which Linux doesn't do by default.
+
+SSH and Rex are both reachable only over my private [Tailscale](https://tailscale.com/) network. Rex can join that network as its own device, and the phone and iPad pair with it by scanning a QR code. I treat access to it like shell access to my account. Rex's [own docs](https://www.superlogical.com/rex/docs/linux/remote-access.md) say that a connection to a server can do anything that server can.
+
+I only use the phone once in a while, mostly to see whether something finished, answer an agent that's stuck, or tell it to carry on.
+
+## Working on another machine from one tab
+
+`rex` commands take `-S` and the name of a machine, so one tab on my laptop can open a session on the server, start something in it, wait for it and read what came out:
+
+<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/coding-agents-off-my-laptop-with-rex/remote.cast" data-poster="npt:24"></div><noscript><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/remote.webp" alt="A terminal on a laptop creates a Rex session on a server, runs the tests there, sees them fail with exit status 1, and prints the failing test from the remote pane." loading="lazy"></noscript><figcaption>Running the tests of a toy project on the server.</figcaption></figure>
+
+I rarely type these myself. `rex skill setup` teaches the commands to Claude Code, Codex and the others, so I ask for what I want ("start this on the server in a new worktree and tell me when it's done") and the agent opens the session there with a brief of what to do. They're normal tabs, so I can click into one and see exactly what the agent sees.
+
+Dev servers need one more step, since the browser is here and `localhost` is over there. `rex open http://localhost:3000` on the server forwards the port first and then opens the page in the laptop's browser.
+
+## Agents asking other agents
+
+Claude Code sessions can already message each other, which I covered in the [earlier post](/claude-code-features-you-may-not-have-tried.html). We also use Codex, Antigravity and Pi, so we built [rex-agents](https://github.com/DiversioTeam/rex-agents), which lets an agent find, read, ask or start another one in Rex, whichever of those tools it is. It waits if the other agent is in the middle of something, and it won't type over a message you've half written.
+
+What I use most is a second opinion. Here three agents are asked for the most important bug in that toy project:
+
+<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/coding-agents-off-my-laptop-with-rex/ask.cast" data-poster="npt:45"></div><noscript><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/ask.webp" alt="One command asks Claude Code, Codex and Antigravity to find the most important bug in a small shopping cart file. All three answer that free shipping uses greater than 5000 instead of greater than or equal to 5000." loading="lazy"></noscript><figcaption>The waiting is shortened. The slowest of the three took about 18 seconds.</figcaption></figure>
+
+All three missed a second bug. `int()` cuts off part of a cent, so an item at 19.99 comes out as 1998 cents. When I tried the same question before recording, Claude picked that one instead, so I read these answers as opinions and still check them.
+
+This post went through the same thing. I had GPT-6.3 Astra, Claude Fable 5.2 and Gemini Neon review the draft, and all three got stuck at the same sentence, where I'd brushed off tmux without saying what Rex does better. All three also caught me saying the server can't reach my laptop, right after explaining how it opens links there. Only Neon asked how my browser reaches a dev server on the other machine.
+
+## Finding out what they left behind
+
+On a laptop you restart every now and then and get your memory back. The server stays up, and within two days there was a pile of things nobody had closed: quiet agents, browsers, dev servers and temporary files.
+
+`btop` shows Chrome using 9 GB, but not which agent opened it or what I'd lose by closing it. I didn't find a tool that did, so we wrote [rextop](https://github.com/DiversioTeam/rextop). It covers every machine I have in Rex, and sorts what holds memory into likely finished, can't tell and in use, with the reason for each.
+
+<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/coding-agents-off-my-laptop-with-rex/rextop.cast" data-poster="npt:4"></div><noscript><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/rextop.webp" alt="rextop showing three machines at the top with their free memory, and below them what is likely finished, what it can't tell, and what is in use on the first machine." loading="lazy"></noscript><figcaption>rextop going through three machines. The data is invented.</figcaption></figure>
+
+rextop only looks. Pressing `c` starts an agent with a brief, and that agent checks what's really finished and asks me before it touches anything. On one run it was a shared browser holding 14 GB. The agent said which pages could go, about 5.6 GB worth, and told me not to close the browser itself because other agents were still using it.
+
+If I don't get there in time, [earlyoom](https://github.com/rfjakob/earlyoom) starts stopping programs when free memory drops below 5%. It's told to avoid SSH, Rex and the databases and to go for browsers and Node or Python programs first. That can include an agent. It has stepped in on three occasions so far, mostly on browsers, but it also stopped Antigravity and a few Python jobs.
+
+## Keeping both machines the same
+
+I don't want to think about which machine I'm on, so both get their keyboard shortcuts, tools and agent instructions from my [dotfiles](https://github.com/ashwch/dotfiles). A small script checks `main` every 10 minutes on each machine, using launchd on the Mac and a systemd timer on Linux. Most configs are links into that folder, so they change with the pull, and the script then rebuilds the rest. A third machine would only need the same clone and timer.
+
+<figure><a href="{static}/images/articles/coding-agents-off-my-laptop-with-rex/staying-the-same.svg"><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/staying-the-same.svg" alt="A change starts on any machine as a pull request and is merged to main in the dotfiles repository, which holds public files and encrypted private ones. The laptop and the server each pull every 10 minutes, which updates shell, Rex, git and editor settings, agent instructions and guides." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>How a change gets from one machine to the others.</figcaption></figure>
+
+- **Agent instructions.** Claude Code, Codex, Antigravity and Pi each read their own file. All of them are built from one shared file, plus a short part for things that are only true on one machine.
+- **Guides.** When I correct an agent on something that will come up again, it offers to write it down. If I say yes it goes into a guide, and new sessions on both machines have it soon after the merge.
+- **Private files.** The repository is public, so these are encrypted with [sops](https://github.com/getsops/sops) and [age](https://github.com/FiloSottile/age). The key has to be on each machine, which means an agent running as me could read them too.
+- **Tools.** Both machines share one Brewfile, and there's one written rule for how each kind of tool gets installed. Syncing updates the list but doesn't install anything.
+- **Local edits.** If the folder is on another branch or has changes that clash, the sync stops and the next shell I open shows a warning.
+
+## What broke
+
+- **Resumed sessions.** Claude Code sessions I brought over from the Mac remembered paths under `/Users/...`, which don't exist on Linux. A link from that path to the Linux home folder fixed it.
+- **`open` on the server.** There's no screen there, so `open` and `xdg-open` now call `rex open`, which opens the link or file on the device I'm using. It failed at first because Remote Control has to be turned on in the Mac app's settings.
+- **Getting files to the laptop.** `rex open` is fine for one file I want to see now. For everything else the agents drop files into a folder on the server and the laptop fetches them every minute, so the server doesn't need a login on my laptop.
+- **The sync on a timer.** It worked when I ran it and failed under launchd, which doesn't load your shell's environment, so it couldn't find the decryption key. If you write something like this, test it from the timer.
+- **Agents after a reboot.** Rex can restart an agent where it left off, but only with the options you've told it to trust. I had to list those for all four tools in the Rex config.
+
+I still use the laptop for work that needs a browser I'm signed in to. The server has its own browser for agents, with far fewer logins in it.
+
+rex-agents and rextop are both open source, and each README has a prompt you can paste into an agent to have it do the setup. If you look at the dotfiles, copy the parts you like instead of running the setup script, because it installs my apps and my git identity.
+
+## Related reading
+
+- [Claude Code features you may not have tried yet](/claude-code-features-you-may-not-have-tried.html)
+- [All tools should now have two users](/all-tools-should-now-have-two-users.html)
+- [The Shared Workspace That Made AI Actually Useful](/the-monolith-that-made-ai-actually-useful.html)
+
+<div class="article-subtext article-subtext--ai">
+  <p class="article-subtext-label">AI writing disclaimer</p>
+  <ul>
+    <li>The text was drafted and edited with Claude Opus 5.6, from the work it did with me on this setup.</li>
+    <li>GPT-6.3 Astra, Claude Fable 5.2 and Gemini Neon reviewed the draft.</li>
+    <li>The diagrams and terminal recordings were also made with Claude Opus 5.6.</li>
+  </ul>
+</div>
+
+<style>
+.rx-cast { margin: 1.5rem 0; }
+.rx-cast img { width: 100%; height: auto; border-radius: 8px; }
+.rx-ap { border-radius: 8px; overflow: hidden; }
+</style>
+<link rel="stylesheet" href="{static}/images/articles/your-tools-now-have-two-users/vendor/asciinema-player.css">
+<script src="{static}/images/articles/your-tools-now-have-two-users/vendor/asciinema-player.min.js" defer></script>
+<script>
+window.addEventListener("load", function () {
+  if (!window.AsciinemaPlayer) return;
+  document.querySelectorAll(".rx-ap").forEach(function (el) {
+    AsciinemaPlayer.create(el.dataset.cast, el, { theme: "dracula", idleTimeLimit: 3, fit: "width", poster: el.dataset.poster, terminalFontSize: "13px" });
+  });
+});
+</script>

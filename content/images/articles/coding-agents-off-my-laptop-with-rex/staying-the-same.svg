@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+  <title id="title">How a change reaches every machine</title>
+  <desc id="desc">A change made on any machine goes through a pull request to the main branch of the dotfiles repository. Every ten minutes the laptop and the server each pull main, which updates linked configs, rebuilds the agent instructions and restores the guides.</desc>
+  <defs>
+    <style>
+      .title { font: 700 30px "Plus Jakarta Sans", "Helvetica Neue", Inter, Arial, sans-serif; fill: #1b1f3b; }
+      .subtitle { font: 600 16px "Helvetica Neue", Inter, Arial, sans-serif; fill: #4e5563; }
+      .label { font: 700 19px "Plus Jakarta Sans", "Helvetica Neue", Inter, Arial, sans-serif; fill: #111318; }
+      .item { font: 600 16px "Helvetica Neue", Inter, Arial, sans-serif; fill: #2f3640; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d97757" /></marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8f1" /><stop offset="1" stop-color="#eef3ff" /></linearGradient>
+  </defs>
+  <rect width="960" height="440" fill="url(#bg)" />
+  <text x="48" y="62" class="title">How a change reaches every machine</text>
+  <text x="48" y="92" class="subtitle">It can start on either machine. Both check for changes every 10 minutes.</text>
+  <rect x="48" y="150" width="236" height="114" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="70" y="184" class="label">Any machine</text>
+  <text x="70" y="212" class="item">Edit on a branch</text>
+  <text x="70" y="238" class="item">Open a pull request</text>
+  <line x1="288" y1="207" x2="350" y2="207" stroke="#d97757" stroke-width="2.5" marker-end="url(#arrow)" />
+  <rect x="358" y="150" width="236" height="114" rx="14" fill="#fdebe3" stroke="#d97757" stroke-width="1.5" />
+  <text x="380" y="184" class="label">Dotfiles, main</text>
+  <text x="380" y="212" class="item">Public files</text>
+  <text x="380" y="238" class="item">Encrypted private files</text>
+  <line x1="598" y1="190" x2="654" y2="166" stroke="#d97757" stroke-width="2.5" marker-end="url(#arrow)" />
+  <line x1="598" y1="222" x2="654" y2="250" stroke="#d97757" stroke-width="2.5" marker-end="url(#arrow)" />
+  <rect x="662" y="124" width="250" height="80" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="684" y="158" class="label">Laptop</text>
+  <text x="684" y="186" class="item">Pulls every 10 minutes</text>
+  <rect x="662" y="216" width="250" height="80" rx="14" fill="#ffffff" stroke="#d5dceb" stroke-width="1.5" />
+  <text x="684" y="250" class="label">Server</text>
+  <text x="684" y="278" class="item">Pulls every 10 minutes</text>
+  <rect x="48" y="320" width="864" height="86" rx="14" fill="#e8f0fe" stroke="#4f7fe0" stroke-width="1.5" />
+  <text x="70" y="354" class="label">What a pull updates</text>
+  <text x="70" y="382" class="item">Shell, keyboard shortcuts, git and editor settings, agent instructions and guides</text>
+</svg>
