@@ -5,21 +5,25 @@ Category: Engineering
 Tags: engineering, ai, developer-experience, workflow, agents, rex, terminal, dotfiles
 Slug: coding-agents-off-my-laptop-with-rex
 Authors: Ashwini Chaudhary
-Summary: I stopped using cmux and moved about half of my coding agents to a Linux server with Rex, where I can open the same tabs from my laptop, phone or iPad. Here is the setup, how I keep both machines the same, and what broke in the first three days.
+Summary: I moved from cmux to Rex, and about half of my coding agents to a Linux server, where I can open the same tabs from my laptop, phone or iPad. Here is the setup, how I keep both machines the same, and what broke in the first three days.
 
-When I wrote about [Claude Code features](/claude-code-features-you-may-not-have-tried.html) in November, I was running my CLI sessions in [cmux](https://cmux.com/) on my MacBook. I've since stopped using cmux, and about half of my agents don't run on the laptop anymore. They run on a Linux server inside [Rex](https://www.superlogical.com/rex), and I can open the same tabs from my laptop, my phone or my iPad.
+When I wrote about [Claude Code features](/claude-code-features-you-may-not-have-tried.html) in November, I was running my CLI sessions in [cmux](https://cmux.com/) on my MacBook. I've since moved from cmux to [Rex](https://www.superlogical.com/rex), and about half of my agents don't run on the laptop anymore. They run on a Linux server, and I can open the same tabs from my laptop, my phone or my iPad.
 
 As I write this the server has 18 tabs open, with 14 Claude Code processes and 3 Codex ones. The laptop still has 13 tabs and 14 Claude Code processes of its own. I've been on Rex for about three and a half weeks and the server is only three days old, so read this as early notes.
 
-We've also built a few things on top of Rex that I now use all day, and this post covers those too:
+We've also built a few things around Rex that I now use all day, and this post covers those too:
 
 - [rex-agents](https://github.com/DiversioTeam/rex-agents), a command line tool that lets agents find, message and start each other.
 - [rextop](https://github.com/DiversioTeam/rextop), which shows what the agents left running on every machine and helps clean it up.
 - [My dotfiles](https://github.com/ashwch/dotfiles), with the private parts encrypted, which keep every machine I work from the same.
 
-## Why I left cmux
+## From cmux to Rex
 
-cmux worked fine for telling me when an agent was stuck and needed me, and we even wrote [pi-cmux](https://github.com/DiversioTeam/pi-cmux) to get the same thing for Pi. What I wanted to fix was everything running on the laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and closing the lid stops all of them.
+I was a cmux user and fan for a long time, and we built a lot around it. I had hooks that told me when Claude Code, Codex or Pi was stuck and needed me, and we wrote [pi-cmux](https://github.com/DiversioTeam/pi-cmux) so our Pi extensions could open splits and send notifications too. I [wrote about some of that](/claude-code-features-you-may-not-have-tried.html#i-rarely-babysit-anymore) in November.
+
+What changed is how I use agents. It's now easy to start a lot of them and let them work for hours on their own, and that doesn't fit well on a laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and closing the lid stops all of them.
+
+So I needed a way to leave them running somewhere else and manage them from wherever I am, and I wanted the terminal itself to support that instead of me building it around one. Rex came out at the right time for me.
 
 Rex is a terminal app plus a multiplexer from the team behind Ghostty, and the two are separate programs. The Rex server owns the shells, whatever runs in them and their scrollback, and the app connects to it and shows them. Put the server on another machine and the agents, builds and databases run there too.
 
