@@ -81,6 +81,86 @@ Keep everything on this machine; delete nothing here.
 If any check fails, stop and tell me.
 ```
 
+<details>
+<summary>The full prompt, with where each CLI keeps its session files</summary>
+
+Replace SERVER, SESSION and the paths with your own.
+
+````text
+Move this session to SERVER and resume it there in Rex. Keep everything on the Mac; delete nothing here.
+
+SERVER is the machine's SSH name and its Rex host label. SESSION is the Rex session to open the tab in.
+
+1. Identify the session.
+   - Which CLI you are (Claude Code, Codex, Antigravity or Pi).
+   - Your session or conversation ID and your working directory.
+   - Your Rex window name: run `rex whoami --json`, then `rex window ls`. That name is used on the server too.
+   - Your permission mode, and whether this session was started in dangerous mode. Check your own mode, and also find your CLI process (`ps -o pid,args -ax`, matching your session or terminal) to see the exact flags it was launched with.
+   - Tell me all five before copying anything.
+
+2. Check the server first (`ssh SERVER`).
+   - Free disk (`df -h /`).
+   - The same CLI is installed and signed in. Compare its version with the Mac's.
+   - The same permission flags exist in the server CLI (`<cli> --help`).
+   - The Rex session SESSION on SERVER exists. If a window there already has your name, stop and ask.
+
+3. List what this session depends on and how each will be handled:
+   - the worktree (branch, uncommitted changes, untracked files);
+   - scratchpad or temp files;
+   - folders outside the repo;
+   - Mac-only things (Chrome profiles, AWS profiles, local services, 1Password items).
+   Mark each item as copy, leave on the Mac, or rewrite there. Carry only what's needed: no node_modules, build output, caches or finished subagent logs.
+
+4. Write the handoff note `.handoff/<YYYY-MM-DD>-moved-to-server.md` in the worktree. Include:
+   - what moved and what stayed on the Mac;
+   - work in progress and open questions waiting on me;
+   - that Mac paths (`/Users/me`) are now `/home/me`;
+   - that the Mac copy must not be resumed.
+
+5. Set up the worktree on the server at the same path under `/home/me`.
+   - Make it from the same branch, or from the same commit if HEAD is detached.
+   - Uncommitted work goes over as a patch (`git diff --binary`) plus the untracked files it needs. Apply it, then compare `git status` and the diff on both sides.
+   - Don't commit or push to make the move work.
+   - Initialize only the submodules the open work needs.
+   - Copy the handoff note in and add `.handoff/` to that repo's `info/exclude`.
+
+6. Copy the session files so the CLI can resume them on the server.
+   - **Claude Code:** `~/.claude/projects/<encoded cwd>/<id>.jsonl` and `<id>/custom-title.json` go to the project folder for the server path (slashes become dashes). The repo's `memory/` folder goes to the server repo-root project folder: copy it whole if it's missing there, otherwise add only missing files (`rsync --ignore-existing`) and tell me. Resume with `claude --resume <id>`.
+   - **Codex:** the rollout file in `~/.codex/sessions/YYYY/MM/DD/` goes to the same relative path. Resume with `codex resume <id>`, run from the new worktree. Never delete or prune `~/.codex/sessions` on either machine.
+   - **Antigravity:** find which files under `~/.gemini/antigravity*` hold this conversation. If it can be copied on its own, copy only that and resume with `agy --conversation <id>`. If it sits in a shared database, stop and tell me; don't overwrite anything on the server.
+   - **Pi:** find its session store the same way, and stop and ask if it isn't a per-session file.
+   - Compare checksums of every copied file on both sides. Never copy auth or credential files, SSO caches, `.env` files or tokens.
+
+7. Launch it in Rex with the same permission mode it has here.
+   - If this session runs in dangerous mode, the one on the server must too. Add the matching flag to the resume command:
+     - Claude Code: `claude --dangerously-skip-permissions --resume <id>`
+     - Codex: `codex resume --dangerously-bypass-approvals-and-sandbox <id>`
+     - Antigravity: `agy --dangerously-skip-permissions --conversation <id>`
+     - Pi: look up its equivalent in `pi --help`. If it has none, tell me.
+   - Carry any other mode flags you were launched with in the same way (e.g. `--permission-mode`, `--sandbox`, `--mode`, model or effort). If this session is not in dangerous mode, don't add a dangerous flag.
+   ```
+   rex -S SERVER run -s SESSION --cwd <server worktree> --interactive --keep-open --json -- <resume command with flags>
+   rex -S SERVER window rename -s SESSION <new window id> "<same window name>"
+   ```
+
+8. Check that it works before anything here is closed.
+   - Run `rex -S SERVER capture -b <block>` and confirm the history is visible.
+   - Send a prompt with `rex -S SERVER send` and `send-key enter`. It should say the session moved, point at the handoff note, and ask for read-only checks only: the note reads, memory or config loads, `gh` works, and which tools from the note are missing.
+   - Capture its reply and confirm it makes sense.
+   - Confirm `rex -S SERVER window ls -s SESSION` shows the right name.
+   - Confirm the server session runs in the same permission mode: its status line, or `ps` on the server showing the flag.
+
+9. Report:
+   - the window name, the permission mode on both sides, and the disk space added on the server;
+   - what was left on the Mac;
+   - what is still missing on the server.
+   Then tell me to close this Mac session.
+
+No installs on the server and no other changes without asking me. Never type credentials. If any check fails, stop and tell me right away.
+````
+
+</details>
+
 The new session starts with its full history, and the first thing it does is check that everything arrived. What didn't move were browser logins and a few tools the server didn't have yet, and each session listed those for me at the end.
 
 ## The laptop is usable again
