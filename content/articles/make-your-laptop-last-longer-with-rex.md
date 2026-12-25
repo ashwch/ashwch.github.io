@@ -3,7 +3,7 @@ Date: 2026-12-24
 Modified: 2026-12-24
 Category: Engineering
 Tags: engineering, ai, developer-experience, workflow, agents, rex, terminal, dotfiles
-Slug: coding-agents-off-my-laptop-with-rex
+Slug: make-your-laptop-last-longer-with-rex
 Authors: Ashwini Chaudhary
 Summary: I moved from cmux to Rex, and about half of my coding agents to a Linux server, where I can open the same tabs from my laptop, phone or iPad. Here is why, how it's set up, how I keep both machines the same, and what broke in the first three days.
 
@@ -29,7 +29,7 @@ Rex is a terminal app plus a multiplexer from the team behind Ghostty, and the t
 
 You can get a good part of this with tmux over SSH, and my dotfiles still have a tmux config. What I get from Rex on top is the same tabs in an app on all three devices, a command line that can point at any of my machines, and tabs that know whether an agent is working or waiting for me.
 
-<figure><a href="{static}/images/articles/coding-agents-off-my-laptop-with-rex/where-things-run.svg"><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/where-things-run.svg" alt="A laptop, an iPhone and an iPad each run the Rex app and connect over a private network to a Linux server. The server runs Rex, the coding agents, and everything they start: worktrees, databases, dev servers, builds, tests and a browser. The laptop also keeps its own Rex server and my signed-in browser." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>What runs on which machine.</figcaption></figure>
+<figure><a href="{static}/images/articles/make-your-laptop-last-longer-with-rex/where-things-run.svg"><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/where-things-run.svg" alt="A laptop, an iPhone and an iPad each run the Rex app and connect over a private network to a Linux server. The server runs Rex, the coding agents, and everything they start: worktrees, databases, dev servers, builds, tests and a browser. The laptop also keeps its own Rex server and my signed-in browser." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>What runs on which machine.</figcaption></figure>
 
 ## The server
 
@@ -179,13 +179,13 @@ My MacBook Pro has had 121 TB written to its SSD so far, which is about 5% of it
 
 Most of the heavy work happens over there now, and the MacBook is much easier to use.
 
-<figure><a href="{static}/images/articles/coding-agents-off-my-laptop-with-rex/server-btop.webp"><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/server-btop.webp" alt="The Rex app on my MacBook showing btop on the server. The CPU graph is close to full for most of its width, all 16 threads are between 44% and 96% busy, 40.5 of 62.5 GiB of memory is in use, and the process list is mostly Chrome, Python, Node and Claude. The sidebar lists the sessions on the laptop and the server, with their names blurred." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>btop on the server on its second day, open in Rex on the MacBook. The sidebar has the sessions from both machines. I've blurred the names. Click to see it in full size.</figcaption></figure>
+<figure><a href="{static}/images/articles/make-your-laptop-last-longer-with-rex/server-btop.webp"><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/server-btop.webp" alt="The Rex app on my MacBook showing btop on the server. The CPU graph is close to full for most of its width, all 16 threads are between 44% and 96% busy, 40.5 of 62.5 GiB of memory is in use, and the process list is mostly Chrome, Python, Node and Claude. The sidebar lists the sessions on the laptop and the server, with their names blurred." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>btop on the server on its second day, open in Rex on the MacBook. The sidebar has the sessions from both machines. I've blurred the names. Click to see it in full size.</figcaption></figure>
 
 ## Working on another machine from one tab
 
 `rex` commands take `-S` and the name of a machine, so one tab on my laptop can open a session on the server, start something in it, wait for it and read what came out:
 
-<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/coding-agents-off-my-laptop-with-rex/remote.cast" data-poster="npt:24"></div><noscript><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/remote.webp" alt="A terminal on a laptop creates a Rex session on a server, runs the tests there, sees them fail with exit status 1, and prints the failing test from the remote pane." loading="lazy"></noscript><figcaption>Running the tests of a toy project on the server.</figcaption></figure>
+<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/make-your-laptop-last-longer-with-rex/remote.cast" data-poster="npt:24"></div><noscript><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/remote.webp" alt="A terminal on a laptop creates a Rex session on a server, runs the tests there, sees them fail with exit status 1, and prints the failing test from the remote pane." loading="lazy"></noscript><figcaption>Running the tests of a toy project on the server.</figcaption></figure>
 
 I rarely type these myself. `rex skill setup` teaches the commands to Claude Code, Codex and the others, so I ask for what I want ("start this on the server in a new worktree and tell me when it's done") and the agent opens the session there with a brief of what to do. They're normal tabs, so I can click into one and see exactly what the agent sees.
 
@@ -207,7 +207,7 @@ In the [earlier post](/claude-code-features-you-may-not-have-tried.html) I wrote
 
 What I use most is a second opinion. Here three agents are asked for the most important bug in that toy project:
 
-<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/coding-agents-off-my-laptop-with-rex/ask.cast" data-poster="npt:45"></div><noscript><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/ask.webp" alt="One command asks Claude Code, Codex and Antigravity to find the most important bug in a small shopping cart file. All three answer that free shipping uses greater than 5000 instead of greater than or equal to 5000." loading="lazy"></noscript><figcaption>The waiting is shortened. The slowest of the three took about 18 seconds.</figcaption></figure>
+<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/make-your-laptop-last-longer-with-rex/ask.cast" data-poster="npt:45"></div><noscript><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/ask.webp" alt="One command asks Claude Code, Codex and Antigravity to find the most important bug in a small shopping cart file. All three answer that free shipping uses greater than 5000 instead of greater than or equal to 5000." loading="lazy"></noscript><figcaption>The waiting is shortened. The slowest of the three took about 18 seconds.</figcaption></figure>
 
 All three missed a second bug. `int()` cuts off part of a cent, so an item at 19.99 comes out as 1998 cents. When I tried the same question before recording, Claude picked that one instead, so I read these answers as opinions and still check them.
 
@@ -219,7 +219,7 @@ On a laptop you restart every now and then and get your memory back. The server 
 
 `btop` shows Chrome using 9 GB, but not which agent opened it or what I'd lose by closing it. I didn't find a tool that did, so we wrote [rextop](https://github.com/DiversioTeam/rextop). It covers every machine I have in Rex, and sorts what holds memory into likely finished, can't tell and in use, with the reason for each.
 
-<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/coding-agents-off-my-laptop-with-rex/rextop.cast" data-poster="npt:4"></div><noscript><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/rextop.webp" alt="rextop showing three machines at the top with their free memory, and below them what is likely finished, what it can't tell, and what is in use on the first machine." loading="lazy"></noscript><figcaption>rextop going through three machines. The data is invented.</figcaption></figure>
+<figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/make-your-laptop-last-longer-with-rex/rextop.cast" data-poster="npt:4"></div><noscript><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/rextop.webp" alt="rextop showing three machines at the top with their free memory, and below them what is likely finished, what it can't tell, and what is in use on the first machine." loading="lazy"></noscript><figcaption>rextop going through three machines. The data is invented.</figcaption></figure>
 
 rextop only looks. Pressing `c` starts an agent with a brief, and that agent checks what's really finished and asks me before it touches anything. On one run it was a shared browser holding 14 GB. The agent said which pages could go, about 5.6 GB worth, and told me not to close the browser itself because other agents were still using it.
 
@@ -231,7 +231,7 @@ If memory still runs out, [earlyoom](https://github.com/rfjakob/earlyoom) starts
 
 I don't want to think about which machine I'm on, so both get their keyboard shortcuts, tools and agent instructions from my [dotfiles](https://github.com/ashwch/dotfiles). A small script checks `main` every 10 minutes on each machine, using launchd on the Mac and a systemd timer on Linux. Most configs are links into that folder, so they change with the pull, and the script then rebuilds the rest. A third machine would only need the same clone and timer.
 
-<figure><a href="{static}/images/articles/coding-agents-off-my-laptop-with-rex/staying-the-same.svg"><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/staying-the-same.svg" alt="A change starts on any machine as a pull request and is merged to main in the dotfiles repository, which holds public files and encrypted private ones. The laptop and the server each pull every 10 minutes, which updates shell, Rex, git and editor settings, agent instructions and guides." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>How a change gets from one machine to the others.</figcaption></figure>
+<figure><a href="{static}/images/articles/make-your-laptop-last-longer-with-rex/staying-the-same.svg"><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/staying-the-same.svg" alt="A change starts on any machine as a pull request and is merged to main in the dotfiles repository, which holds public files and encrypted private ones. The laptop and the server each pull every 10 minutes, which updates shell, Rex, git and editor settings, agent instructions and guides." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>How a change gets from one machine to the others.</figcaption></figure>
 
 - **Agent instructions.** Claude Code, Codex, Antigravity and Pi each read their own file. All of them are built from one shared file, plus the note about the machine they're on.
 - **Guides.** When I correct an agent on something that will come up again, it offers to write it down. If I say yes it goes into a guide, and new sessions on both machines have it soon after the merge.
