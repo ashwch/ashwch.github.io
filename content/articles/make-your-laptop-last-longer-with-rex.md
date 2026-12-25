@@ -9,7 +9,7 @@ Summary: I moved from cmux to Rex, and about half of my coding agents to a Linux
 
 When I wrote about [Claude Code features](/claude-code-features-you-may-not-have-tried.html) in November, I was running my CLI sessions in [cmux](https://cmux.com/) on my MacBook. I've since moved from cmux to [Rex](https://www.superlogical.com/rex), and about half of my agents don't run on the laptop anymore. They run on a Linux server, and I can open the same tabs from my laptop, my phone or my iPad.
 
-As I write this the server has 18 tabs open, with 14 Claude Code processes and 3 Codex ones. The laptop still has 13 tabs and 14 Claude Code processes of its own. I've been on Rex for about three and a half weeks and the server is only three days old, so read this as early notes.
+As I write this the server has 18 tabs open, with 14 Claude Code processes and 3 Codex ones. The laptop still has 13 tabs and 14 Claude Code processes of its own. I've been on Rex for about three and a half weeks and the server is only three days old, so these are my early impressions. I've been super happy with the whole thing so far.
 
 We've also built a few things around Rex that I now use all day, and this post covers those too:
 
