@@ -17,11 +17,27 @@ We've also built a few things around Rex that I now use all day, and this post c
 - [rextop](https://github.com/DiversioTeam/rextop), which shows what the agents left running on every machine and helps clean it up.
 - [My dotfiles](https://github.com/ashwch/dotfiles), with the private parts encrypted, which keep every machine I work from the same.
 
+## What this was doing to my laptop
+
+Before this I was regularly freeing up memory, clearing disk space, or waiting to open an app because the CPU was busy, either with the clankers doing a lot of things at once or with a local model being trained. Running agents is only a part of my job, and it was getting in the way of the rest.
+
+Some of that is the amount of work I give them, but the tools have also had some bad bugs this year:
+
+- One Codex user found [about 37 TB written to their SSD in 21 days](https://github.com/openai/codex/issues/28224), mostly by its log database. OpenAI has since cut most of that logging.
+- An Antigravity CLI user measured [287 GB written in about three and a half hours](https://github.com/google-antigravity/antigravity-cli/issues/1641), because it kept rewriting a 25 MB log file. That one has been fixed too.
+- A Claude Code user reported [four idle sessions growing to about 60 GB of memory](https://github.com/anthropics/claude-code/issues/18859) between them and crashing their Mac. That report is from January and is still open.
+
+My MacBook Pro has had 121 TB written to its SSD so far, and the drive's own estimate is that 5% of its life is used, so the SSD should be fine for a long time. The battery is down to 83% of its original capacity after 599 charge cycles. I can't say how much of either came from agents, and I don't know how much longer the laptop will last because of this. But a server can take that load instead, and if a part in it wears out it isn't my laptop that needs replacing.
+
+Most of the heavy work happens over there now. My MacBook isn't being hammered all the time, and it's much easier to use.
+
+<figure><a href="{static}/images/articles/make-your-laptop-last-longer-with-rex/server-btop.webp"><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/server-btop.webp" alt="The Rex app on my MacBook showing btop on the server. The CPU graph is close to full for most of its width, all 16 threads are between 44% and 96% busy, 40.5 of 62.5 GiB of memory is in use, and the process list is mostly Chrome, Python, Node and Claude. The sidebar lists the sessions on the laptop and the server, with their names blurred." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>btop on the server on its second day, open in Rex on the MacBook. The sidebar has the sessions from both machines. I've blurred the names. Click to see it in full size.</figcaption></figure>
+
 ## From cmux to Rex
 
 I was a cmux user and fan for a long time, and we built a lot around it. I had hooks that told me when Claude Code, Codex or Pi was stuck and needed me, and we wrote [pi-cmux](https://github.com/DiversioTeam/pi-cmux) so our Pi extensions could open splits and send notifications too. I [wrote about some of that](/claude-code-features-you-may-not-have-tried.html#i-rarely-babysit-anymore) in November.
 
-What changed is how I use agents. It's now easy to start a lot of them and let them work for hours on their own, and that doesn't fit well on a laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and if I close the lid or lose the network they all stop. I'd like them to keep going in the background while I get on with the rest of my work.
+It's now easy to start a lot of them and let them work for hours on their own, and that doesn't fit well on a laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and if I close the lid or lose the network they stop getting anything done. I'd like them to keep going in the background while I get on with the rest of my work.
 
 So I needed a way to leave them running somewhere else and manage them from wherever I am, and I wanted the terminal itself to support that instead of me building it around one. Rex came out at the right time for me.
 
@@ -38,13 +54,20 @@ It's a rented dedicated machine with 8 cores, 64 GB of memory and about 900 GB o
 Rex installs on it from the laptop:
 
 ```bash
-rex server install ssh://me@devbox
-rex hosts add devbox ssh://me@devbox
+rex server install --label devbox ssh://me@devbox
+rex -S devbox new work
 ```
 
-The first command also makes Rex start at boot and keep running after you log out, which Linux doesn't do by default.
+The first command installs Rex there, adds the machine to my list of hosts as `devbox`, and makes Rex start at boot and keep running after you log out, which Linux doesn't do by default. The second one opens a session on it. After that I installed the agent CLIs on the server, signed in to each one and cloned our repositories, the same as on any new machine.
 
-SSH and Rex are both reachable only over my private [Tailscale](https://tailscale.com/) network. Rex can join that network as its own device, and the phone and iPad pair with it by scanning a QR code. I treat access to it like shell access to my account. Rex's [own docs](https://www.superlogical.com/rex/docs/linux/remote-access.md) say that a connection to a server can do anything that server can.
+A rented server has a public address, so do this part before you start any agents on it. SSH and Rex are both reachable only over my private [Tailscale](https://tailscale.com/) network, and the server's firewall blocks everything else. If you do the same, check that you can log in over Tailscale before you close the public SSH port. Rex can join that network as its own device:
+
+```bash
+rex -S devbox server tailscale on
+rex -S devbox server tailscale pair
+```
+
+The second command shows a QR code, which is how the phone and iPad connect. I treat access to it like shell access to my account. Rex's [own docs](https://www.superlogical.com/rex/docs/linux/remote-access.md) say that a connection to a server can do anything that server can.
 
 I only use the phone once in a while, mostly to see whether something finished, answer an agent that's stuck, or tell it to carry on.
 
@@ -68,8 +91,9 @@ Keep everything on this machine; delete nothing here.
    files, scratchpad, folders outside the repo, browser logins. Mark each
    one as copy, leave here or redo there.
 4. Write a handoff note: what moved, what stayed, open questions for me.
-5. Recreate the worktree there from the same commit. Send uncommitted work
-   as a patch and compare git status on both sides. Don't commit or push
+5. Recreate the worktree there from the same branch and commit. Send uncommitted work
+   as a patch, staged changes included, and compare git status on both
+   sides. Don't commit or push
    just to make the move work.
 6. Copy the session file to where the CLI looks for it and compare
    checksums. Never copy credentials, .env files or tokens.
@@ -119,7 +143,7 @@ SERVER is the machine's SSH name and its Rex host label. SESSION is the Rex sess
 
 5. Set up the worktree on the server at the same path under `/home/me`.
    - Make it from the same branch, or from the same commit if HEAD is detached.
-   - Uncommitted work goes over as a patch (`git diff --binary`) plus the untracked files it needs. Apply it, then compare `git status` and the diff on both sides.
+   - Uncommitted work goes over as a patch (`git diff --binary HEAD`, so staged changes are included) plus the untracked files it needs. Apply it, then compare `git status` and the diff on both sides.
    - Don't commit or push to make the move work.
    - Initialize only the submodules the open work needs.
    - Copy the handoff note in and add `.handoff/` to that repo's `info/exclude`.
@@ -129,6 +153,7 @@ SERVER is the machine's SSH name and its Rex host label. SESSION is the Rex sess
    - **Codex:** the rollout file in `~/.codex/sessions/YYYY/MM/DD/` goes to the same relative path. Resume with `codex resume <id>`, run from the new worktree. Never delete or prune `~/.codex/sessions` on either machine.
    - **Antigravity:** find which files under `~/.gemini/antigravity*` hold this conversation. If it can be copied on its own, copy only that and resume with `agy --conversation <id>`. If it sits in a shared database, stop and tell me; don't overwrite anything on the server.
    - **Pi:** find its session store the same way, and stop and ask if it isn't a per-session file.
+   - Session files can contain secrets that were printed or pasted. If you know of any in this one, tell me before copying.
    - Compare checksums of every copied file on both sides. Never copy auth or credential files, SSO caches, `.env` files or tokens.
 
 7. Launch it in Rex with the same permission mode it has here.
@@ -163,24 +188,6 @@ No installs on the server and no other changes without asking me. Never type cre
 
 The new session starts with its full history, and the first thing it does is check that everything arrived. What didn't move were browser logins and a few tools the server didn't have yet, and each session listed those for me at the end.
 
-## What this was doing to my laptop
-
-Being able to reach my agents from anywhere is one half of why I like this. The other half is that my MacBook isn't being hammered all the time.
-
-Before this I was regularly freeing up memory, clearing disk space, or waiting to open an app because the CPU was busy, either with the clankers doing a lot of things at once or with a local model being trained. Running agents is only a part of my job, and it was getting in the way of the rest.
-
-Some of that is the amount of work I give them, but the tools have also had some bad bugs this year:
-
-- One Codex user found [about 37 TB written to their SSD in 21 days](https://github.com/openai/codex/issues/28224), mostly by its log database. OpenAI has since fixed it.
-- An Antigravity CLI user measured [287 GB written in about three and a half hours](https://github.com/google-antigravity/antigravity-cli/issues/1641), because it kept rewriting a 25 MB log file. That one has been fixed too.
-- A Claude Code user reported [four idle sessions growing to about 60 GB of memory](https://github.com/anthropics/claude-code/issues/18859) between them and crashing their Mac.
-
-My MacBook Pro has had 121 TB written to its SSD so far, which is about 5% of its rated life, so the SSD should be fine for a long time. The battery is down to 83% of its original capacity after 599 charge cycles. I can't say how much of either came from agents, and I don't know how much longer the laptop will last because of this. But a server can take that load instead, and if a part in it wears out it isn't my laptop that needs replacing.
-
-Most of the heavy work happens over there now, and the MacBook is much easier to use.
-
-<figure><a href="{static}/images/articles/make-your-laptop-last-longer-with-rex/server-btop.webp"><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/server-btop.webp" alt="The Rex app on my MacBook showing btop on the server. The CPU graph is close to full for most of its width, all 16 threads are between 44% and 96% busy, 40.5 of 62.5 GiB of memory is in use, and the process list is mostly Chrome, Python, Node and Claude. The sidebar lists the sessions on the laptop and the server, with their names blurred." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>btop on the server on its second day, open in Rex on the MacBook. The sidebar has the sessions from both machines. I've blurred the names. Click to see it in full size.</figcaption></figure>
-
 ## Working on another machine from one tab
 
 `rex` commands take `-S` and the name of a machine, so one tab on my laptop can open a session on the server, start something in it, wait for it and read what came out:
@@ -189,29 +196,27 @@ Most of the heavy work happens over there now, and the MacBook is much easier to
 
 I rarely type these myself. `rex skill setup` teaches the commands to Claude Code, Codex and the others, so I ask for what I want ("start this on the server in a new worktree and tell me when it's done") and the agent opens the session there with a brief of what to do. They're normal tabs, so I can click into one and see exactly what the agent sees.
 
-Dev servers need one more step, since the browser is here and `localhost` is over there. `rex open http://localhost:3000` on the server forwards the port first and then opens the page in the laptop's browser. When I want to check something from the phone or iPad as well, the agent gives me an address on my private network, so it opens on any of my devices and nobody else can reach it.
+Dev servers need one more step, since the browser is here and `localhost` is over there. `rex open http://localhost:3000` on the server forwards the port first and then opens the page in the laptop's browser. When I want to check something from the phone or iPad as well, the agent gives me an address on my private network, so it opens on my own devices and isn't on the public internet.
 
 ## Browser, passwords and files
 
 A lot of our work goes through a browser, with Playwright or computer use, and I didn't want to lose that by moving to a server without a screen. So the server runs its own Chrome on a virtual screen, with a profile I signed in to myself. Agents attach to that one instead of starting their own, and when a site needs me I can open the screen over VNC and sign in. My existing workflows still work there.
 
-1Password needed more thought. On the laptop it asks me to approve each time, which doesn't work when the agent is on a server and I'm not looking at it. I made a separate vault for the server and put in only the logins I'm fine with agents using. They read it through a service account that can't change anything and can't see my other vaults, apart from a few with development and staging settings. They don't have to ask me to unlock it anymore, but any agent there can read everything in those vaults, so I'm careful about what goes in.
+On the laptop 1Password asks me to approve each time, which doesn't work when the agent is on a server and I'm not looking at it. I made a separate vault for the server and put in only the logins I'm fine with agents using. They read it through a service account that can't change anything and only sees what I've shared with it. They don't have to ask me to unlock it anymore, but it also means nobody asks me before a login is read, so I'm careful about what goes in.
 
-Files go both ways. I can copy something to the server with `scp` or `rex cp`, and an agent there can run a small `send-to-mac` script we wrote. It drops the file into a folder that the laptop checks every minute, so the server doesn't need a login on my laptop. We also wrote small wrappers for the clipboard, so I can copy on one machine and paste on the other.
+I can copy something to the server with `scp` or `rex cp`, and an agent there can run a small `send-to-mac` script we wrote. It drops the file into a folder that the laptop checks every minute, so the server doesn't need a login on my laptop. We also wrote small wrappers for the clipboard, so I can copy on one machine and paste on the other. I've put [general versions of these scripts](https://github.com/ashwch/dotfiles/tree/main/remote-server) in my dotfiles, with the setup steps.
 
-Agents only use any of this if they know about it. Each one reads a short note about the machine it's on: that this is a server without a screen, which browser to attach to, which vault it can use, and how to get a file to me.
+So that agents know about all this, each one reads a short note about the machine it's on: that this is a server without a screen, which browser to attach to, which vault it can use, and how to get a file to me.
 
 ## Agents asking other agents
 
 In the [earlier post](/claude-code-features-you-may-not-have-tried.html) I wrote about Claude Code sessions messaging each other. That only covers Claude, and we also use Codex, Antigravity and Pi. So we built [rex-agents](https://github.com/DiversioTeam/rex-agents), and now any session can find, read or ask any other session in Rex, or start a new one in its own pane when it needs one. It waits if the other agent is in the middle of something, and it won't type over a message you've half written.
 
-What I use most is a second opinion. Here three agents are asked for the most important bug in that toy project:
+Mostly I use it for a second opinion. Here three agents are asked for the most important bug in that toy project:
 
 <figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/make-your-laptop-last-longer-with-rex/ask.cast" data-poster="npt:45"></div><noscript><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/ask.webp" alt="One command asks Claude Code, Codex and Antigravity to find the most important bug in a small shopping cart file. All three answer that free shipping uses greater than 5000 instead of greater than or equal to 5000." loading="lazy"></noscript><figcaption>The waiting is shortened. The slowest of the three took about 18 seconds.</figcaption></figure>
 
 All three missed a second bug. `int()` cuts off part of a cent, so an item at 19.99 comes out as 1998 cents. When I tried the same question before recording, Claude picked that one instead, so I read these answers as opinions and still check them.
-
-This post went through the same thing. I had GPT-6.3 Astra, Claude Fable 5.2 and Gemini Neon review the draft, and all three got stuck at the same sentence, where I'd brushed off tmux without saying what Rex does better. All three also caught me saying the server can't reach my laptop, right after explaining how it opens links there. Only Neon asked how my browser reaches a dev server on the other machine.
 
 ## Finding out what they left behind
 
@@ -221,11 +226,11 @@ On a laptop you restart every now and then and get your memory back. The server 
 
 <figure class="rx-cast"><div class="rx-ap" data-cast="{static}/images/articles/make-your-laptop-last-longer-with-rex/rextop.cast" data-poster="npt:4"></div><noscript><img src="{static}/images/articles/make-your-laptop-last-longer-with-rex/rextop.webp" alt="rextop showing three machines at the top with their free memory, and below them what is likely finished, what it can't tell, and what is in use on the first machine." loading="lazy"></noscript><figcaption>rextop going through three machines. The data is invented.</figcaption></figure>
 
-rextop only looks. Pressing `c` starts an agent with a brief, and that agent checks what's really finished and asks me before it touches anything. On one run it was a shared browser holding 14 GB. The agent said which pages could go, about 5.6 GB worth, and told me not to close the browser itself because other agents were still using it.
+rextop doesn't stop or close anything itself. Pressing `c` starts an agent with a brief, and that agent checks what's really finished and asks me before it touches anything. On one run it was a shared browser holding 14 GB. The agent said which pages could go, about 5.6 GB worth, and told me not to close the browser itself because other agents were still using it.
 
 The agents also help before it gets that far. Their instructions say that once a piece of work is merged and live, they should offer to clean up its workspace, meaning the worktree, the services and the database. They show me what would be lost and wait for a yes.
 
-If memory still runs out, [earlyoom](https://github.com/rfjakob/earlyoom) starts stopping programs when free memory drops below 5%. It's told to avoid SSH, Rex and the databases and to go for browsers and Node or Python programs first. That can include an agent. It has stepped in on three occasions so far, mostly on browsers, but it also stopped Antigravity and a few Python jobs.
+If memory still runs out, [earlyoom](https://github.com/rfjakob/earlyoom) is set to start stopping programs when available memory drops below 5% and the swap is in use. It's told to avoid SSH, Rex and the databases and to go for browsers and Node or Python programs first. That can include an agent. It has stepped in on three occasions so far, mostly on browsers, but it also stopped Antigravity and a few Python jobs.
 
 ## Keeping both machines the same
 
@@ -235,7 +240,7 @@ I don't want to think about which machine I'm on, so both get their keyboard sho
 
 - **Agent instructions.** Claude Code, Codex, Antigravity and Pi each read their own file. All of them are built from one shared file, plus the note about the machine they're on.
 - **Guides.** When I correct an agent on something that will come up again, it offers to write it down. If I say yes it goes into a guide, and new sessions on both machines have it soon after the merge.
-- **Private files.** The repository is public, so these are encrypted with [sops](https://github.com/getsops/sops) and [age](https://github.com/FiloSottile/age). The key has to be on each machine, which means an agent running as me could read them too.
+- **Private files.** The repository is public, so these are encrypted with [sops](https://github.com/getsops/sops) and [age](https://github.com/FiloSottile/age). The key has to be on each machine, so I don't treat them as hidden from the agents there.
 - **Tools.** Both machines share one Brewfile, and there's one written rule for how each kind of tool gets installed. Syncing updates the list but doesn't install anything.
 - **Local edits.** If the folder is on another branch or has changes that clash, the sync stops and the next shell I open shows a warning.
 
