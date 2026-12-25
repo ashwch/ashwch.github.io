@@ -24,7 +24,7 @@ Before this I was regularly freeing up memory, clearing disk space, or waiting t
 Some of that is the amount of work I give them, but the tools have also had some bad bugs this year:
 
 - One Codex user found [about 37 TB written to their SSD in 21 days](https://github.com/openai/codex/issues/28224), mostly by its log database. OpenAI has since cut most of that logging.
-- An Antigravity CLI user measured [287 GB written in about three and a half hours](https://github.com/google-antigravity/antigravity-cli/issues/1641), because it kept rewriting a 25 MB log file. That one has been fixed too.
+- An Antigravity CLI user measured [287 GB written in about three and a half hours](https://github.com/google-antigravity/antigravity-cli/issues/1641), because it kept rewriting a 25 MB log file. That one has been fixed.
 - A Claude Code user reported [four idle sessions growing to about 60 GB of memory](https://github.com/anthropics/claude-code/issues/18859) between them and crashing their Mac. That report is from January and is still open.
 
 My MacBook Pro has had 121 TB written to its SSD so far, and the drive's own estimate is that 5% of its life is used, so the SSD should be fine for a long time. The battery is down to 83% of its original capacity after 599 charge cycles. I can't say how much of either came from agents, and I don't know how much longer the laptop will last because of this. But a server can take that load instead, and if a part in it wears out it isn't my laptop that needs replacing.
@@ -37,7 +37,7 @@ Most of the heavy work happens over there now. My MacBook isn't being hammered a
 
 I was a cmux user and fan for a long time, and we built a lot around it. I had hooks that told me when Claude Code, Codex or Pi was stuck and needed me, and we wrote [pi-cmux](https://github.com/DiversioTeam/pi-cmux) so our Pi extensions could open splits and send notifications too. I [wrote about some of that](/claude-code-features-you-may-not-have-tried.html#i-rarely-babysit-anymore) in November.
 
-It's now easy to start a lot of them and let them work for hours on their own, and that doesn't fit well on a laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and if I close the lid or lose the network they stop getting anything done. I'd like them to keep going in the background while I get on with the rest of my work.
+It's now easy to start a lot of agents and let them work for hours on their own, and that doesn't fit well on a laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and if I close the lid or lose the network they stop getting anything done. I'd like them to keep going in the background while I get on with the rest of my work.
 
 So I needed a way to leave them running somewhere else and manage them from wherever I am, and I wanted the terminal itself to support that instead of me building it around one. Rex came out at the right time for me.
 
@@ -54,20 +54,18 @@ It's a rented dedicated machine with 8 cores, 64 GB of memory and about 900 GB o
 Rex installs on it from the laptop:
 
 ```bash
-rex server install --label devbox ssh://me@devbox
+rex server install --label devbox ssh://me@devbox -- --tailscale
 rex -S devbox new work
 ```
 
 The first command installs Rex there, adds the machine to my list of hosts as `devbox`, and makes Rex start at boot and keep running after you log out, which Linux doesn't do by default. The second one opens a session on it. After that I installed the agent CLIs on the server, signed in to each one and cloned our repositories, the same as on any new machine.
 
-A rented server has a public address, so do this part before you start any agents on it. SSH and Rex are both reachable only over my private [Tailscale](https://tailscale.com/) network, and the server's firewall blocks everything else. If you do the same, check that you can log in over Tailscale before you close the public SSH port. Rex can join that network as its own device:
+A rented server has a public address, so do this part before you start any agents on it. SSH and Rex are both reachable only over my private [Tailscale](https://tailscale.com/) network, and the server's firewall blocks everything else. If you do the same, check that you can log in over Tailscale before you close the public SSH port. The `--tailscale` in the first command makes Rex join that network as its own device, and `rex -S devbox server status` shows the link to sign it in. After that, this shows a QR code to scan with the phone or iPad:
 
 ```bash
-rex -S devbox server tailscale on
 rex -S devbox server tailscale pair
 ```
-
-The second command shows a QR code, which is how the phone and iPad connect. I treat access to it like shell access to my account. Rex's [own docs](https://www.superlogical.com/rex/docs/linux/remote-access.md) say that a connection to a server can do anything that server can.
+ I treat access to it like shell access to my account. Rex's [own docs](https://www.superlogical.com/rex/docs/linux/remote-access.md) say that a connection to a server can do anything that server can.
 
 I only use the phone once in a while, mostly to see whether something finished, answer an agent that's stuck, or tell it to carry on.
 
@@ -91,10 +89,9 @@ Keep everything on this machine; delete nothing here.
    files, scratchpad, folders outside the repo, browser logins. Mark each
    one as copy, leave here or redo there.
 4. Write a handoff note: what moved, what stayed, open questions for me.
-5. Recreate the worktree there from the same branch and commit. Send uncommitted work
-   as a patch, staged changes included, and compare git status on both
-   sides. Don't commit or push
-   just to make the move work.
+5. Recreate the worktree there from the same branch and commit. Send
+   uncommitted work as a patch, staged changes included, and compare git
+   status on both sides. Don't commit or push just to make the move work.
 6. Copy the session file to where the CLI looks for it and compare
    checksums. Never copy credentials, .env files or tokens.
 7. Resume it in a new Rex tab with the same name and permission mode.
