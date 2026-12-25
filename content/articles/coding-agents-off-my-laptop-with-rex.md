@@ -1,4 +1,4 @@
-Title: Moving my coding agents to a server with Rex, so my laptop lasts longer
+Title: Make your laptop last longer with Rex
 Date: 2026-12-24
 Modified: 2026-12-24
 Category: Engineering
