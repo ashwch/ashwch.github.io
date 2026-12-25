@@ -1,11 +1,11 @@
-Title: Moving my coding agents off my laptop
+Title: Moving my coding agents to a server with Rex, so my laptop lasts longer
 Date: 2026-12-24
 Modified: 2026-12-24
 Category: Engineering
 Tags: engineering, ai, developer-experience, workflow, agents, rex, terminal, dotfiles
 Slug: coding-agents-off-my-laptop-with-rex
 Authors: Ashwini Chaudhary
-Summary: I moved from cmux to Rex, and about half of my coding agents to a Linux server, where I can open the same tabs from my laptop, phone or iPad. Here is the setup, how I keep both machines the same, and what broke in the first three days.
+Summary: I moved from cmux to Rex, and about half of my coding agents to a Linux server, where I can open the same tabs from my laptop, phone or iPad. Here is why, how it's set up, how I keep both machines the same, and what broke in the first three days.
 
 When I wrote about [Claude Code features](/claude-code-features-you-may-not-have-tried.html) in November, I was running my CLI sessions in [cmux](https://cmux.com/) on my MacBook. I've since moved from cmux to [Rex](https://www.superlogical.com/rex), and about half of my agents don't run on the laptop anymore. They run on a Linux server, and I can open the same tabs from my laptop, my phone or my iPad.
 
@@ -21,7 +21,7 @@ We've also built a few things around Rex that I now use all day, and this post c
 
 I was a cmux user and fan for a long time, and we built a lot around it. I had hooks that told me when Claude Code, Codex or Pi was stuck and needed me, and we wrote [pi-cmux](https://github.com/DiversioTeam/pi-cmux) so our Pi extensions could open splits and send notifications too. I [wrote about some of that](/claude-code-features-you-may-not-have-tried.html#i-rarely-babysit-anymore) in November.
 
-What changed is how I use agents. It's now easy to start a lot of them and let them work for hours on their own, and that doesn't fit well on a laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and closing the lid stops all of them.
+What changed is how I use agents. It's now easy to start a lot of them and let them work for hours on their own, and that doesn't fit well on a laptop. One Claude Code session on a feature can mean a worktree, a database, a backend, a frontend, a test run and often a browser too. With ten of those the laptop is busy with everyone's work except mine, the disk is nearly full, and if I close the lid or lose the network they all stop. I'd like them to keep going in the background while I get on with the rest of my work.
 
 So I needed a way to leave them running somewhere else and manage them from wherever I am, and I wanted the terminal itself to support that instead of me building it around one. Rex came out at the right time for me.
 
@@ -163,11 +163,21 @@ No installs on the server and no other changes without asking me. Never type cre
 
 The new session starts with its full history, and the first thing it does is check that everything arrived. What didn't move were browser logins and a few tools the server didn't have yet, and each session listed those for me at the end.
 
-## The laptop is usable again
+## What this was doing to my laptop
 
 Being able to reach my agents from anywhere is one half of why I like this. The other half is that my MacBook isn't being hammered all the time.
 
-Before this I was regularly freeing up memory, clearing disk space, or waiting to open an app because the CPU was busy, either with the clankers doing a lot of things at once or with a local model being trained. That work mostly happens on the server now, and the MacBook is much easier to use.
+Before this I was regularly freeing up memory, clearing disk space, or waiting to open an app because the CPU was busy, either with the clankers doing a lot of things at once or with a local model being trained. Running agents is only a part of my job, and it was getting in the way of the rest.
+
+Some of that is the amount of work I give them, but the tools have also had some bad bugs this year:
+
+- One Codex user found [about 37 TB written to their SSD in 21 days](https://github.com/openai/codex/issues/28224), mostly by its log database. OpenAI has since fixed it.
+- An Antigravity CLI user measured [287 GB written in about three and a half hours](https://github.com/google-antigravity/antigravity-cli/issues/1641), because it kept rewriting a 25 MB log file. That one has been fixed too.
+- A Claude Code user reported [four idle sessions growing to about 60 GB of memory](https://github.com/anthropics/claude-code/issues/18859) between them and crashing their Mac.
+
+My MacBook Pro has had 121 TB written to its SSD so far, which is about 5% of its rated life, so the SSD should be fine for a long time. The battery is down to 83% of its original capacity after 599 charge cycles. I can't say how much of either came from agents, and I don't know how much longer the laptop will last because of this. But a server can take that load instead, and if a part in it wears out it isn't my laptop that needs replacing.
+
+Most of the heavy work happens over there now, and the MacBook is much easier to use.
 
 <figure><a href="{static}/images/articles/coding-agents-off-my-laptop-with-rex/server-btop.webp"><img src="{static}/images/articles/coding-agents-off-my-laptop-with-rex/server-btop.webp" alt="The Rex app on my MacBook showing btop on the server. The CPU graph is close to full for most of its width, all 16 threads are between 44% and 96% busy, 40.5 of 62.5 GiB of memory is in use, and the process list is mostly Chrome, Python, Node and Claude. The sidebar lists the sessions on the laptop and the server, with their names blurred." loading="lazy" style="width:100%;height:auto;display:block;"></a><figcaption>btop on the server on its second day, open in Rex on the MacBook. The sidebar has the sessions from both machines. I've blurred the names. Click to see it in full size.</figcaption></figure>
 
@@ -250,7 +260,7 @@ rex-agents and rextop are both open source, and each README has a prompt you can
   <p class="article-subtext-label">AI writing disclaimer</p>
   <ul>
     <li>The text was drafted and edited with Claude Opus 5.6, from the work it did with me on this setup.</li>
-    <li>GPT-6.3 Astra, Claude Fable 5.2 and Gemini Neon reviewed the draft.</li>
+    <li>GPT-6.3 Astra, Claude Fable 5.2 and Gemini Neon reviewed the draft and helped research the hardware reports.</li>
     <li>The diagrams and terminal recordings were also made with Claude Opus 5.6.</li>
   </ul>
 </div>
