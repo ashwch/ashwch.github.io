@@ -48,6 +48,41 @@ SSH and Rex are both reachable only over my private [Tailscale](https://tailscal
 
 I only use the phone once in a while, mostly to see whether something finished, answer an agent that's stuck, or tell it to carry on.
 
+## Moving the sessions I already had
+
+I had a lot of sessions open on the MacBook with weeks of context in them, and I didn't want to start those over. Moving them turned out to be less work than I expected.
+
+The agent that set up the server already knew both machines, so I had it work out how to move one session from start to finish. Once that worked I had it turn the steps into a generic skill, which is really one long prompt, that covers Claude Code, Codex, Antigravity and Pi. Then I went through my open sessions and pasted it into each one, and they moved themselves with barely any issues.
+
+This is a shortened version of it:
+
+```text
+Move this session to the server and resume it there in Rex.
+Keep everything on this machine; delete nothing here.
+
+1. Tell me which CLI you are, your session ID, folder, Rex tab name
+   and permission mode.
+2. Check the server: free disk, same CLI installed and signed in, and no
+   tab with your name already there.
+3. List what this session depends on: worktree, uncommitted and untracked
+   files, scratchpad, folders outside the repo, browser logins. Mark each
+   one as copy, leave here or redo there.
+4. Write a handoff note: what moved, what stayed, open questions for me.
+5. Recreate the worktree there from the same commit. Send uncommitted work
+   as a patch and compare git status on both sides. Don't commit or push
+   just to make the move work.
+6. Copy the session file to where the CLI looks for it and compare
+   checksums. Never copy credentials, .env files or tokens.
+7. Resume it in a new Rex tab with the same name and permission mode.
+8. Ask the new session to read the note and check that its files and tools
+   are there. Read its answer.
+9. Tell me what's still missing. Then I'll close this one.
+
+If any check fails, stop and tell me.
+```
+
+The new session starts with its full history, and the first thing it does is check that everything arrived. What didn't move were browser logins and a few tools the server didn't have yet, and each session listed those for me at the end.
+
 ## The laptop is usable again
 
 Being able to reach my agents from anywhere is one half of why I like this. The other half is that my MacBook isn't being hammered all the time.
