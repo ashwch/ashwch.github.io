@@ -65,7 +65,8 @@ A rented server has a public address, so do this part before you start any agent
 ```bash
 rex -S devbox server tailscale pair
 ```
- I treat access to it like shell access to my account. Rex's [own docs](https://www.superlogical.com/rex/docs/linux/remote-access.md) say that a connection to a server can do anything that server can.
+
+I treat access to it like shell access to my account. Rex's [own docs](https://www.superlogical.com/rex/docs/linux/remote-access.md) say that a connection to a server can do anything that server can.
 
 I only use the phone once in a while, mostly to see whether something finished, answer an agent that's stuck, or tell it to carry on.
 
